@@ -1,23 +1,24 @@
-
-import { Link } from 'react-router-dom'
+import { Button, Paper, Typography } from '@mui/material';
+import { Link } from 'react-router-dom';
 
 function CartPage() {
   return (
     <main className="app-main">
-      <section className="cart-page">
-        <h2>Корзина</h2>
-        <p>
-          На данном этапе корзина является заготовкой.
-          Полноценная логика корзины будет реализована
-          как самостоятельная доработка КР №5.
-        </p>
+      <Paper elevation={2} sx={{ p: 4, display: 'grid', gap: 2 }}>
+        <Typography variant="h4" component="h2">
+          Корзина
+        </Typography>
 
-        <Link className="button-link" to="/catalog">
+        <Typography color="text.secondary">
+          В каталоге можно выбрать товары и посмотреть количество добавлений.
+        </Typography>
+
+        <Button component={Link} to="/catalog" variant="contained">
           Вернуться в каталог
-        </Link>
-      </section>
+        </Button>
+      </Paper>
     </main>
-  )
+  );
 }
 
-export default CartPage
+export default CartPage;

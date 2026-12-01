@@ -1,19 +1,28 @@
-import ProductCard from './ProductCard'
+import { Alert, Box, Typography } from '@mui/material';
+import ProductCard from './ProductCard';
 
 function ProductList({ products, onAddToCart }) {
   if (products.length === 0) {
     return (
-      <p className="products-empty">
+      <Alert severity="info">
         По выбранным условиям товары не найдены.
-      </p>
-    )
+      </Alert>
+    );
   }
 
   return (
-    <section className="products-section" aria-labelledby="products-title">
-      <h2 id="products-title">Каталог товаров</h2>
+    <Box component="section" aria-labelledby="products-title">
+      <Typography id="products-title" variant="h5" component="h2" gutterBottom>
+        Каталог товаров
+      </Typography>
 
-      <div className="products-grid">
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
+          gap: 3
+        }}
+      >
         {products.map((product) => (
           <ProductCard
             key={product.id}
@@ -21,10 +30,9 @@ function ProductList({ products, onAddToCart }) {
             onAddToCart={onAddToCart}
           />
         ))}
-      </div>
-    </section>
-  )
+      </Box>
+    </Box>
+  );
 }
 
-export default ProductList
-
+export default ProductList;
