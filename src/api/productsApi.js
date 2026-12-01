@@ -1,20 +1,20 @@
-const PRODUCTS_URL = '/products.json'
+import { assetUrl } from '../utils/productUtils.js';
 
-async function requestJson(url, options = {}) {
-  const response = await fetch(url, options)
+async function requestJson(url, signal) {
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error(`Не удалось загрузить товары (HTTP ${response.status}).`);
+  return response.json();
+}
 
-  if (!response.ok) {
-    throw new Error(`Ошибка HTTP: ${response.status}`)
+export async function getProducts(signal) {
+  const products = await requestJson(assetUrl('products.json'), signal);
+  if (!Array.isArray(products) || products.some((product) => !product || !Number.isInteger(product.id) || typeof product.title !== 'string' || typeof product.price !== 'number')) {
+    throw new Error('Некорректный формат каталога.');
   }
-
-  return response.json()
+  return products;
 }
 
-export async function getProducts(options = {}) {
-  return requestJson(PRODUCTS_URL, options)
-}
-
-export async function getProductById(productId, options = {}) {
-  const products = await getProducts(options)
-  return products.find((product) => product.id === Number(productId)) ?? null
+export async function getProductById(productId, signal) {
+  const products = await getProducts(signal);
+  return products.find((product) => product.id === Number(productId)) ?? null;
 }

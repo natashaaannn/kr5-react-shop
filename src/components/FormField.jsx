@@ -1,34 +1,5 @@
 import { TextField } from '@mui/material';
 
-function FormField({
-  label,
-  name,
-  type = 'text',
-  value,
-  error,
-  onChange,
-  placeholder = '',
-  as = 'input'
-}) {
-  const fieldId = `order-${name}`;
-
-  return (
-    <TextField
-      id={fieldId}
-      label={label}
-      name={name}
-      type={type}
-      value={value}
-      onChange={onChange}
-      placeholder={placeholder}
-      error={Boolean(error)}
-      helperText={error || ' '}
-      required={name !== 'comment'}
-      fullWidth
-      multiline={as === 'textarea'}
-      rows={as === 'textarea' ? 4 : undefined}
-    />
-  );
+export default function FormField({ name, label, value, error, onChange, ...props }) {
+  return <TextField {...props} fullWidth name={name} label={label} value={value} onChange={(event) => onChange(name, event.target.value)} error={Boolean(error)} helperText={error || props.helperText} />;
 }
-
-export default FormField;

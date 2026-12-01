@@ -1,31 +1,20 @@
+export const emptyForm = { name: '', email: '', phone: '', subject: '', comment: '', date: '', agreement: false };
 
-export function validateOrderForm(formData) {
-  const errors = {}
-
-  const name = formData.name.trim()
-  const email = formData.email.trim()
-  const phone = formData.phone.trim()
-  const comment = formData.comment.trim()
-
-  if (name.length < 2) {
-    errors.name = 'Введите имя не короче 2 символов.'
+export function validateForm(form) {
+  const errors = {};
+  if (form.name.trim().length < 2) errors.name = 'Введите имя (не менее 2 символов).';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = 'Введите корректный e-mail.';
+  const digits = form.phone.replace(/\D/g, '');
+  if (!/^[78]\d{10}$/.test(digits) || !/^[+\d\s()-]+$/.test(form.phone)) errors.phone = 'Введите 11 цифр, начиная с 7 или 8.';
+  if (!form.subject.trim()) errors.subject = 'Выберите товар или тему заявки.';
+  if (form.comment.trim().length > 0 && form.comment.trim().length < 10) errors.comment = 'Введите хотя бы 10 символов или оставьте комментарий пустым.';
+  if (form.comment.length > 500) errors.comment = 'Не более 500 символов.';
+  if (form.date) {
+    const selected = new Date(`${form.date}T00:00:00`);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (Number.isNaN(selected.getTime()) || selected < today) errors.date = 'Выберите сегодняшнюю или будущую дату.';
   }
-
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-  if (!emailPattern.test(email)) {
-    errors.email = 'Введите корректный e-mail.'
-  }
-
-  const phonePattern = /^[0-9+\-()\s]+$/
-
-  if (phone.length < 6 || !phonePattern.test(phone)) {
-    errors.phone = 'Введите корректный номер телефона.'
-  }
-
-  if (comment.length > 0 && comment.length < 10) {
-    errors.comment = 'Комментарий должен содержать не менее 10 символов или быть пустым.'
-  }
-
-  return errors
+  if (!form.agreement) errors.agreement = 'Необходимо согласие.';
+  return errors;
 }
