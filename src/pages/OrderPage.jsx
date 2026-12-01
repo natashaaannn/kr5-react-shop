@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import FormField from '../components/FormField'
 import { validateOrderForm } from '../utils/formValidation'
@@ -12,42 +13,43 @@ const initialFormData = {
 }
 
 function OrderPage() {
-  const [formData, setFormData] = useState(initialFormData)
+  const [formData, setFormData] = useState(() => {
+    try {
+      const savedDraft = localStorage.getItem(ORDER_DRAFT_STORAGE_KEY)
+
+      if (!savedDraft) {
+        return initialFormData
+      }
+
+      const parsedDraft = JSON.parse(savedDraft)
+
+      if (
+        !parsedDraft ||
+        typeof parsedDraft !== 'object' ||
+        Array.isArray(parsedDraft)
+      ) {
+        throw new Error('Некорректный черновик')
+      }
+
+      return {
+        name: typeof parsedDraft.name === 'string' ? parsedDraft.name : '',
+        email: typeof parsedDraft.email === 'string' ? parsedDraft.email : '',
+        phone: typeof parsedDraft.phone === 'string' ? parsedDraft.phone : '',
+        comment: typeof parsedDraft.comment === 'string' ? parsedDraft.comment : ''
+      }
+    } catch {
+      localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY)
+      return initialFormData
+    }
+  })
+
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [formMessage, setFormMessage] = useState('')
-  const [draftLoaded, setDraftLoaded] = useState(false)
 
   const errors = validateOrderForm(formData)
   const isFormValid = Object.keys(errors).length === 0
 
   useEffect(() => {
-    try {
-      const savedDraft = localStorage.getItem(ORDER_DRAFT_STORAGE_KEY)
-
-      if (savedDraft) {
-        const parsedDraft = JSON.parse(savedDraft)
-
-        if (!parsedDraft || typeof parsedDraft !== 'object' || Array.isArray(parsedDraft)) {
-          throw new Error('Некорректный черновик')
-        }
-
-        setFormData({
-          name: typeof parsedDraft.name === 'string' ? parsedDraft.name : '',
-          email: typeof parsedDraft.email === 'string' ? parsedDraft.email : '',
-          phone: typeof parsedDraft.phone === 'string' ? parsedDraft.phone : '',
-          comment: typeof parsedDraft.comment === 'string' ? parsedDraft.comment : ''
-        })
-      }
-    } catch {
-      localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY)
-    }
-
-    setDraftLoaded(true)
-  }, [])
-
-  useEffect(() => {
-    if (!draftLoaded) return
-
     const isEmpty = Object.values(formData).every(
       (value) => value.trim() === ''
     )
@@ -60,7 +62,7 @@ function OrderPage() {
         JSON.stringify(formData)
       )
     }
-  }, [formData, draftLoaded])
+  }, [formData])
 
   function handleFieldChange(event) {
     const { name, value } = event.target
@@ -83,6 +85,7 @@ function OrderPage() {
     }
 
     console.table(formData)
+
     setFormMessage('Заявка подготовлена. Данные выведены в консоль.')
     localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY)
     setFormData(initialFormData)
@@ -147,7 +150,10 @@ function OrderPage() {
           />
 
           <div className="order-form__actions">
-            <button className="order-form__submit" type="submit">
+            <button
+              className="order-form__submit"
+              type="submit"
+            >
               Отправить заявку
             </button>
 
