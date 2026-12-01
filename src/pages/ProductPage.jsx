@@ -1,13 +1,17 @@
-
 import { Link, useParams } from 'react-router-dom'
-import { products } from '../data/products'
+import ProductLoader from '../components/ProductLoader'
 
 function ProductPage() {
   const { productId } = useParams()
 
-  const product = products.find(
-    (item) => item.id === Number(productId)
+  return (
+    <ProductLoader key={productId} productId={productId}>
+      {(product) => <ProductDetails product={product} />}
+    </ProductLoader>
   )
+}
+
+function ProductDetails({ product }) {
 
   if (!product) {
     return (

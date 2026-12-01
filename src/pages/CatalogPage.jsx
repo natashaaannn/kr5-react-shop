@@ -2,12 +2,20 @@
 import { useEffect, useState } from 'react'
 import CatalogControls from '../components/CatalogControls'
 import ProductList from '../components/ProductList'
-import { products } from '../data/products'
+import ProductLoader from '../components/ProductLoader'
 import { getPreparedProducts } from '../utils/productUtils'
 
 const ADDED_COUNT_STORAGE_KEY = 'kr5-react-shop-added-count'
 
 function CatalogPage() {
+  return (
+    <ProductLoader>
+      {(products) => <CatalogContent products={products} />}
+    </ProductLoader>
+  )
+}
+
+function CatalogContent({ products }) {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [sortType, setSortType] = useState('default')
