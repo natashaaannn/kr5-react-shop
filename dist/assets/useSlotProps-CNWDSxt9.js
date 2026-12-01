@@ -1,0 +1,1 @@
+import{D as e}from"./Button-Dj0x3N9t.js";import{c as t,d as n,u as r}from"./index-C1Ng8mNZ.js";function i(i){let{elementType:a,externalSlotProps:o,ownerState:s,skipResolvingSlotProps:c=!1,...l}=i,u=c?{}:r(o,s),{props:d,internalRef:f}=t({...l,externalSlotProps:u}),p=e(f,u?.ref,i.additionalProps?.ref);return n(a,{...d,ref:p},s)}export{i as t};
