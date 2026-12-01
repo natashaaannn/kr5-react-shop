@@ -1,3 +1,11 @@
+import {
+  Box,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  TextField
+} from '@mui/material';
 
 function CatalogControls({
   searchQuery,
@@ -8,48 +16,62 @@ function CatalogControls({
   onSortChange
 }) {
   return (
-    <section className="catalog-controls">
-      <div className="catalog-controls__group">
-        <label htmlFor="catalog-search">Поиск товаров</label>
-        <input
-          id="catalog-search"
-          type="search"
-          placeholder="Например, костюм"
-          value={searchQuery}
-          onChange={(event) => onSearchChange(event.target.value)}
-        />
-      </div>
+    <Box
+      component="section"
+      aria-label="Управление каталогом"
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: {
+          xs: '1fr',
+          md: 'repeat(3, 1fr)'
+        },
+        gap: 2,
+        mb: 3
+      }}
+    >
+      <TextField
+        label="Поиск товара"
+        type="search"
+        value={searchQuery}
+        onChange={(event) => onSearchChange(event.target.value)}
+        placeholder="Введите название товара"
+        fullWidth
+      />
 
-      <div className="catalog-controls__group">
-        <label htmlFor="category-filter">Категория</label>
-        <select
+      <FormControl fullWidth>
+        <InputLabel id="category-filter-label">Категория</InputLabel>
+        <Select
+          labelId="category-filter-label"
           id="category-filter"
           value={selectedCategory}
+          label="Категория"
           onChange={(event) => onCategoryChange(event.target.value)}
         >
-          <option value="all">Все категории</option>
-          <option value="costumes">Костюмы и маски</option>
-          <option value="decor">Декор</option>
-          <option value="makeup">Грим</option>
-          <option value="sweets">Сладости</option>
-        </select>
-      </div>
+          <MenuItem value="all">Все категории</MenuItem>
+          <MenuItem value="costumes">Костюмы и маски</MenuItem>
+          <MenuItem value="decor">Декор</MenuItem>
+          <MenuItem value="makeup">Грим</MenuItem>
+          <MenuItem value="sweets">Сладости</MenuItem>
+        </Select>
+      </FormControl>
 
-      <div className="catalog-controls__group">
-        <label htmlFor="sort-select">Сортировка</label>
-        <select
+      <FormControl fullWidth>
+        <InputLabel id="sort-select-label">Сортировка</InputLabel>
+        <Select
+          labelId="sort-select-label"
           id="sort-select"
           value={sortType}
+          label="Сортировка"
           onChange={(event) => onSortChange(event.target.value)}
         >
-          <option value="default">По умолчанию</option>
-          <option value="price-asc">Сначала дешевле</option>
-          <option value="price-desc">Сначала дороже</option>
-          <option value="title-asc">По названию А–Я</option>
-        </select>
-      </div>
-    </section>
-  )
+          <MenuItem value="default">По умолчанию</MenuItem>
+          <MenuItem value="price-asc">Сначала дешевле</MenuItem>
+          <MenuItem value="price-desc">Сначала дороже</MenuItem>
+          <MenuItem value="title-asc">По названию А-Я</MenuItem>
+        </Select>
+      </FormControl>
+    </Box>
+  );
 }
 
-export default CatalogControls
+export default CatalogControls;

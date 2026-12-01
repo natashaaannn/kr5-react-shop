@@ -1,40 +1,72 @@
-
-import { NavLink } from 'react-router-dom'
+import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import {
+  AppBar,
+  Box,
+  Button,
+  Toolbar,
+  Typography
+} from '@mui/material';
+import { NavLink } from 'react-router-dom';
 
 function Header() {
-  const getLinkClassName = ({ isActive }) =>
-    isActive
-      ? 'site-nav__link site-nav__link--active'
-      : 'site-nav__link'
+
 
   return (
-    <header className="site-header">
-      <div className="site-header__inner">
-        <div className="site-header__brand">
-          <h1>SpookyShop 🎃</h1>
-          <p>Интернет-магазин товаров для Хэллоуина</p>
-        </div>
+    <AppBar position="static">
+      <Toolbar sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', py: 1 }}>
+        <Box sx={{ flexGrow: 1 }}>
+          <Typography variant="h6" component="h1">
+            SpookyShop 🎃
+          </Typography>
+          <Typography variant="body2" sx={{ opacity: 0.85 }}>
+            Интернет-магазин товаров для Хэллоуина
+          </Typography>
+        </Box>
 
-        <nav className="site-nav" aria-label="Основная навигация">
-          <NavLink to="/" className={getLinkClassName} end>
-            Главная
-          </NavLink>
+        <Box component="nav" aria-label="Основная навигация" sx={{ display: 'flex', flexWrap: 'wrap' }}>
+        <Button
+          component={NavLink}
+          to="/"
+          end
+          color="inherit"
+          sx={{ '&.active': { color: 'secondary.main', textDecoration: 'underline' } }}
+        >
+          Главная
+        </Button>
 
-          <NavLink to="/catalog" className={getLinkClassName}>
-            Каталог
-          </NavLink>
+        <Button
+          component={NavLink}
+          to="/catalog"
+          color="inherit"
+          sx={{ '&.active': { color: 'secondary.main', textDecoration: 'underline' } }}
+        >
+          Каталог
+        </Button>
 
-          <NavLink to="/order" className={getLinkClassName}>
-            Заявка
-          </NavLink>
+        <Button
+          component={NavLink}
+          to="/order"
+          color="inherit"
+          sx={{ '&.active': { color: 'secondary.main', textDecoration: 'underline' } }}
+        >
+          Заявка
+        </Button>
 
-          <NavLink to="/cart" className={getLinkClassName}>
-            Корзина
-          </NavLink>
-        </nav>
-      </div>
-    </header>
-  )
+        <Button
+          component={NavLink}
+          to="/cart"
+          color="inherit"
+          sx={{ '&.active': { color: 'secondary.main', textDecoration: 'underline' } }}
+          startIcon={
+            <ShoppingCartIcon />
+          }
+        >
+          Корзина
+        </Button>
+        </Box>
+      </Toolbar>
+    </AppBar>
+  );
 }
 
-export default Header
+export default Header;
