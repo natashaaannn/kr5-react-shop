@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Alert, Snackbar } from '@mui/material';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import Header from './components/Header.jsx';
+import PageBreadcrumbs from './components/PageBreadcrumbs.jsx';
 import { useShop } from './context/useShop.js';
 import './App.css';
 
@@ -26,6 +27,7 @@ export default function App() {
     <Header />
     <RouteScroll />
     <main className="main-content" id="main" tabIndex={-1}>
+      <PageBreadcrumbs />
       <Suspense fallback={<p role="status">Загрузка страницы…</p>}>
         <Routes>
         <Route path="/" element={<HomePage />} />

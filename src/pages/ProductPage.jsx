@@ -1,9 +1,10 @@
-import { Alert, Breadcrumbs, Button, Chip, Paper, Stack, Typography } from '@mui/material';
+import { Alert, Button, Chip, Paper, Stack, Typography } from '@mui/material';
 import { Link, useParams } from 'react-router-dom';
 import { useProducts } from '../hooks/useProducts.js';
 import { useShop } from '../context/useShop.js';
 import { assetUrl, categories, finalPrice, formatPrice } from '../utils/productUtils.js';
 import LoadState from '../components/LoadState.jsx';
+import PageBreadcrumbs from '../components/PageBreadcrumbs.jsx';
 
 export default function ProductPage() {
   const { productId } = useParams();
@@ -18,10 +19,7 @@ export default function ProductPage() {
   </section>;
   const favorite = favorites.includes(product.id);
   return <>
-    <Breadcrumbs aria-label="Хлебные крошки">
-      <Link to="/catalog">Каталог</Link>
-      <Typography color="text.primary" aria-current="page">{product.title}</Typography>
-    </Breadcrumbs>
+    <PageBreadcrumbs productTitle={product.title} />
     <Paper component="article" variant="outlined" className="product-detail">
       <img src={assetUrl(product.image)} alt={product.title} className="detail-image" width="960" height="540" />
       <div>
