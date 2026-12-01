@@ -1,189 +1,108 @@
-import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material'
-import { useEffect, useState } from 'react'
-import FormField from '../components/FormField'
-import { validateOrderForm } from '../utils/formValidation'
+import { useState } from 'react';
+import { Alert, Button, Checkbox, FormControlLabel, MenuItem, Paper, Stack } from '@mui/material';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useShop } from '../context/useShop.js';
+import { useLocalStorage } from '../hooks/useLocalStorage.js';
+import { useProducts } from '../hooks/useProducts.js';
+import { emptyForm, validateForm } from '../utils/formValidation.js';
+import { getCartItems, calculateTotals } from '../utils/cartUtils.js';
+import { formatPrice } from '../utils/productUtils.js';
+import { submitOrder } from '../api/ordersApi.js';
+import LoadState from '../components/LoadState.jsx';
+import FormField from '../components/FormField.jsx';
+import CartSummary from '../components/CartSummary.jsx';
 
-const ORDER_DRAFT_STORAGE_KEY = 'kr5-react-shop-order-draft'
-
-const initialFormData = {
-  name: '',
-  email: '',
-  phone: '',
-  comment: ''
+function isEmptyDraft(form) {
+  return Object.keys(emptyForm).every((key) => form[key] === emptyForm[key]);
 }
 
-function OrderPage() {
-  const [formData, setFormData] = useState(() => {
+function OrderForm({ products, productId, fromCart }) {
+  const { cart, promo, clearCart } = useShop();
+  const [form, setForm] = useLocalStorage('spookyshop-react-order-draft', emptyForm, (saved) =>
+    Object.fromEntries(Object.entries(emptyForm).map(([key, fallback]) =>
+      [key, typeof saved?.[key] === typeof fallback ? saved[key] : fallback])),
+    isEmptyDraft
+  );
+  const chooseProduct = productId === null && !fromCart;
+  const selectedId = chooseProduct ? form.subject.replace(/^product:/, '') : productId;
+  const lines = fromCart ? cart : [{ id: Number(selectedId), quantity: 1 }];
+  const items = getCartItems(lines, products);
+  const totals = calculateTotals(items, fromCart ? promo : '');
+  const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [serverError, setServerError] = useState('');
+  const [success, setSuccess] = useState(null);
+  function change(name, value) {
+    setForm((previous) => ({ ...previous, [name]: value }));
+    setErrors((previous) => ({ ...previous, [name]: '' }));
+    setServerError('');
+  }
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (isSubmitting) return;
+    const order = { ...form, subject: fromCart ? 'cart' : items.length ? `product:${selectedId}` : '' };
+    const validation = validateForm(order);
+    setErrors(validation);
+    if (Object.keys(validation).length) return;
+    setIsSubmitting(true);
+    setServerError('');
     try {
-      const savedDraft = localStorage.getItem(ORDER_DRAFT_STORAGE_KEY)
-
-      if (!savedDraft) {
-        return initialFormData
-      }
-
-      const parsedDraft = JSON.parse(savedDraft)
-
-      if (
-        !parsedDraft ||
-        typeof parsedDraft !== 'object' ||
-        Array.isArray(parsedDraft)
-      ) {
-        throw new Error('Некорректный черновик')
-      }
-
-      return {
-        name: typeof parsedDraft.name === 'string' ? parsedDraft.name : '',
-        email: typeof parsedDraft.email === 'string' ? parsedDraft.email : '',
-        phone: typeof parsedDraft.phone === 'string' ? parsedDraft.phone : '',
-        comment: typeof parsedDraft.comment === 'string' ? parsedDraft.comment : ''
-      }
-    } catch {
-      localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY)
-      return initialFormData
-    }
-  })
-
-  const [isSubmitted, setIsSubmitted] = useState(false)
-  const [formMessage, setFormMessage] = useState('')
-
-  const errors = validateOrderForm(formData)
-  const isFormValid = Object.keys(errors).length === 0
-
-  useEffect(() => {
-    const isEmpty = Object.values(formData).every(
-      (value) => value.trim() === ''
-    )
-
-    if (isEmpty) {
-      localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY)
-    } else {
-      localStorage.setItem(
-        ORDER_DRAFT_STORAGE_KEY,
-        JSON.stringify(formData)
-      )
-    }
-  }, [formData])
-
-  function handleFieldChange(event) {
-    const { name, value } = event.target
-
-    setFormData((previous) => ({
-      ...previous,
-      [name]: value
-    }))
-
-    setFormMessage('')
+      const result = await submitOrder(order, items, totals.total);
+      setSuccess(result);
+      setForm({ ...emptyForm });
+      if (fromCart) clearCart();
+    } catch (error) { setServerError(error.message || 'Не удалось подготовить заявку.'); }
+    finally { setIsSubmitting(false); }
   }
+  if (success) return <section className="empty-page">
+    <Alert severity="success">Заказ {success.id} подготовлен. {success.count > 0 && `Сумма: ${formatPrice(success.total)}. `}</Alert>
+    <Button component={Link} to="/catalog" variant="contained">Вернуться в каталог</Button>
 
-  function handleSubmit(event) {
-    event.preventDefault()
-    setIsSubmitted(true)
+  </section>;
+  if (!chooseProduct && !items.length) return <section className="empty-page"><h2>{productId !== null ? 'Товар недоступен' : 'Корзина пуста'}</h2><Button component={Link} to="/catalog">Перейти в каталог</Button></section>;
+  const field = (name, label, props = {}) => <FormField name={name} label={label} value={form[name]} error={errors[name]} onChange={change} disabled={isSubmitting} {...props} />;
+  return <div className="order-layout">
+    <Paper component="form" variant="outlined" className="order-form" onSubmit={handleSubmit} noValidate>
+      <h2>Контактные данные</h2>
+      <Stack spacing={2}>
+        {field('name', 'Имя', { autoComplete: 'name', required: true })}
+        {field('email', 'E-mail', { type: 'email', autoComplete: 'email', required: true })}
+        {field('phone', 'Телефон', { type: 'tel', autoComplete: 'tel', required: true, placeholder: '+7 (900) 000-00-00' })}
+        {chooseProduct && <FormField select required name="subject" label="Товар" value={items.length ? form.subject : ''} onChange={change} error={errors.subject} disabled={isSubmitting}>
+          {products.filter(product => product.isAvailable).map(product => <MenuItem key={product.id} value={`product:${product.id}`}>{product.title}</MenuItem>)}
+        </FormField>}
+        {field('date', 'Желаемая дата доставки', { type: 'date', slotProps: { inputLabel: { shrink: true } } })}
+        {field('comment', 'Комментарий', { multiline: true, rows: 3, helperText: `${form.comment.length}/500`, slotProps: { htmlInput: { maxLength: 500 } } })}
+        <FormControlLabel control={<Checkbox checked={form.agreement} onChange={(event) => change('agreement', event.target.checked)} disabled={isSubmitting} />} label="Согласен на обработку данных" />
+        {errors.agreement && <Alert severity="error">
+          {errors.agreement}
+        </Alert>}
+        {Object.values(errors).some(Boolean) && <Alert severity="warning">Проверьте выделенные поля.</Alert>}
+        {serverError && <Alert severity="error">
+          {serverError}
+        </Alert>}
+        <Button type="submit" variant="contained" size="large" disabled={isSubmitting}>
+          {isSubmitting ? 'Оформляем…' : 'Оформить заказ'}
+        </Button>
+        <Button type="button" disabled={isSubmitting} onClick={() => { setForm({ ...emptyForm }); setErrors({}); setServerError(''); }}>Очистить черновик</Button>
 
-    if (!isFormValid) {
-      setFormMessage('Проверьте поля формы.')
-      return
-    }
-
-    console.table(formData)
-
-    setFormMessage('Заявка подготовлена. Данные выведены в консоль.')
-    localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY)
-    setFormData(initialFormData)
-    setIsSubmitted(false)
-  }
-
-  function handleReset() {
-    setFormData(initialFormData)
-    setFormMessage('')
-    setIsSubmitted(false)
-    localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY)
-  }
-
-  return (
-  <main className="app-main">
-    <Paper
-      component="section"
-      elevation={2}
-      sx={{ p: 3, display: 'grid', gap: 3 }}
-    >
-      <Box>
-        <Typography variant="h5" component="h2" gutterBottom>
-          Заявка на консультацию
-        </Typography>
-
-        <Typography color="text.secondary">
-          Заполните форму. Данные сохраняются как черновик в браузере.
-        </Typography>
-      </Box>
-
-      <Box
-        component="form"
-        onSubmit={handleSubmit}
-        noValidate
-        sx={{ display: 'grid', gap: 2 }}
-      >
-        <FormField
-          label="Имя"
-          name="name"
-          value={formData.name}
-          error={isSubmitted ? errors.name : ''}
-          onChange={handleFieldChange}
-          placeholder="Введите имя"
-        />
-
-        <FormField
-          label="E-mail"
-          name="email"
-          type="email"
-          value={formData.email}
-          error={isSubmitted ? errors.email : ''}
-          onChange={handleFieldChange}
-          placeholder="example@mail.ru"
-        />
-
-        <FormField
-          label="Телефон"
-          name="phone"
-          type="tel"
-          value={formData.phone}
-          error={isSubmitted ? errors.phone : ''}
-          onChange={handleFieldChange}
-          placeholder="+7 999 000-00-00"
-        />
-
-        <FormField
-          label="Комментарий"
-          name="comment"
-          value={formData.comment}
-          error={isSubmitted ? errors.comment : ''}
-          onChange={handleFieldChange}
-          placeholder="Кратко опишите задачу"
-          as="textarea"
-        />
-
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-          <Button variant="contained" type="submit">
-            Отправить заявку
-          </Button>
-
-          <Button
-            variant="outlined"
-            type="button"
-            onClick={handleReset}
-          >
-            Очистить черновик
-          </Button>
-        </Stack>
-
-        {formMessage && (
-          <Alert severity={isSubmitted ? 'warning' : 'success'}>
-            {formMessage}
-          </Alert>
-        )}
-      </Box>
+      </Stack>
     </Paper>
-  </main>
-);
+    {items.length > 0 && <CartSummary totals={totals}>
+      {!fromCart ? <p>{items[0].product.title}</p> : <Button component={Link} to="/cart" fullWidth>Изменить корзину</Button>}
+    </CartSummary>}
+  </div>;
 }
 
-export default OrderPage
+export default function OrderPage() {
+  const request = useProducts();
+  const [params] = useSearchParams();
+  const productId = params.get('product');
+  const fromCart = productId === null && params.get('from') === 'cart';
+  return <>
+    <div className="page-heading">
+      <h1>Оформление заказа</h1>
+    </div>
+    {request.isLoading || request.error ? <LoadState {...request} /> : <OrderForm key={productId ?? (fromCart ? 'cart' : 'select')} fromCart={fromCart} productId={productId} products={request.data || []} />}
+  </>;
+}

@@ -2,6 +2,7 @@
   {
     "id": 1,
     "title": "Костюм скелета",
+    "feature": "Принт с изображением костей скелета",
     "category": "costumes",
     "price": 2490,
     "discountPercent": 10,
@@ -9,12 +10,27 @@
     "isAvailable": true,
     "isHit": true,
     "isNew": false,
-    "image": "/images/skeleton.webp",
-    "description": "Костюм скелета с анатомическим принтом костей для хэллоуинской вечеринки."
+    "image": "images/skeleton.webp",
+    "description": "Костюм скелета с анатомическим принтом костей для хэллоуинской вечеринки.",
+    "imageVariants": [
+      {
+        "path": "images/skeleton-480.webp",
+        "width": 480
+      },
+      {
+        "path": "images/skeleton-960.webp",
+        "width": 960
+      },
+      {
+        "path": "images/skeleton.webp",
+        "width": 1600
+      }
+    ]
   },
   {
     "id": 2,
     "title": "Костюм привидения",
+    "feature": "Образ привидения",
     "category": "costumes",
     "price": 1890,
     "discountPercent": 0,
@@ -22,12 +38,27 @@
     "isAvailable": true,
     "isHit": false,
     "isNew": false,
-    "image": "/images/ghost.webp",
-    "description": "Лёгкий образ привидения для мистической вечеринки."
+    "image": "images/ghost.webp",
+    "description": "Лёгкий образ привидения для мистической вечеринки.",
+    "imageVariants": [
+      {
+        "path": "images/ghost-480.webp",
+        "width": 480
+      },
+      {
+        "path": "images/ghost-960.webp",
+        "width": 960
+      },
+      {
+        "path": "images/ghost.webp",
+        "width": 1600
+      }
+    ]
   },
   {
     "id": 3,
     "title": "Костюм вампира",
+    "feature": "Готический образ с плащом",
     "category": "costumes",
     "price": 3890,
     "discountPercent": 0,
@@ -35,12 +66,27 @@
     "isAvailable": true,
     "isHit": false,
     "isNew": false,
-    "image": "/images/vampire.webp",
-    "description": "Готический костюм вампира с плащом для карнавального образа."
+    "image": "images/vampire.webp",
+    "description": "Готический костюм вампира с плащом для карнавального образа.",
+    "imageVariants": [
+      {
+        "path": "images/vampire-480.webp",
+        "width": 480
+      },
+      {
+        "path": "images/vampire-960.webp",
+        "width": 960
+      },
+      {
+        "path": "images/vampire.webp",
+        "width": 1600
+      }
+    ]
   },
   {
     "id": 4,
     "title": "Шляпа ведьмы",
+    "feature": "Остроконечная шляпа",
     "category": "costumes",
     "price": 1190,
     "discountPercent": 10,
@@ -48,12 +94,27 @@
     "isAvailable": true,
     "isHit": false,
     "isNew": false,
-    "image": "/images/witch.webp",
-    "description": "Остроконечная чёрная шляпа ведьмы для праздничного костюма."
+    "image": "images/witch.webp",
+    "description": "Остроконечная чёрная шляпа ведьмы для праздничного костюма.",
+    "imageVariants": [
+      {
+        "path": "images/witch-480.webp",
+        "width": 480
+      },
+      {
+        "path": "images/witch-960.webp",
+        "width": 960
+      },
+      {
+        "path": "images/witch.webp",
+        "width": 1600
+      }
+    ]
   },
   {
     "id": 5,
     "title": "Тыква Джек LED",
+    "feature": "Светодиодная подсветка",
     "category": "decor",
     "price": 1590,
     "discountPercent": 0,
@@ -61,12 +122,27 @@
     "isAvailable": true,
     "isHit": false,
     "isNew": true,
-    "image": "/images/pumpkin.webp",
-    "description": "Светящаяся декоративная тыква со светодиодной подсветкой."
+    "image": "images/pumpkin.webp",
+    "description": "Светящаяся декоративная тыква со светодиодной подсветкой.",
+    "imageVariants": [
+      {
+        "path": "images/pumpkin-480.webp",
+        "width": 480
+      },
+      {
+        "path": "images/pumpkin-960.webp",
+        "width": 960
+      },
+      {
+        "path": "images/pumpkin.webp",
+        "width": 1600
+      }
+    ]
   },
   {
     "id": 6,
     "title": "Тюбик искусственной крови",
+    "feature": "Средство для театрального грима",
     "category": "makeup",
     "price": 490,
     "discountPercent": 0,
@@ -74,12 +150,27 @@
     "isAvailable": false,
     "isHit": false,
     "isNew": false,
-    "image": "/images/blood.webp",
-    "description": "Искусственная кровь для создания театрального грима."
+    "image": "images/blood.webp",
+    "description": "Искусственная кровь для создания театрального грима.",
+    "imageVariants": [
+      {
+        "path": "images/blood-480.webp",
+        "width": 480
+      },
+      {
+        "path": "images/blood-960.webp",
+        "width": 960
+      },
+      {
+        "path": "images/blood.webp",
+        "width": 1600
+      }
+    ]
   },
   {
     "id": 7,
     "title": "Хоррор-маска Ghostface",
+    "feature": "Маска в стиле Ghostface",
     "category": "costumes",
     "price": 990,
     "discountPercent": 0,
@@ -87,12 +178,23 @@
     "isAvailable": true,
     "isHit": false,
     "isNew": false,
-    "image": "/images/scream.webp",
-    "description": "Хоррор-маска Ghostface для костюмированной вечеринки."
+    "image": "images/scream.webp",
+    "description": "Хоррор-маска Ghostface для костюмированной вечеринки.",
+    "imageVariants": [
+      {
+        "path": "images/scream-240.webp",
+        "width": 240
+      },
+      {
+        "path": "images/scream.webp",
+        "width": 1600
+      }
+    ]
   },
   {
     "id": 8,
     "title": "Набор шариков Хеллоуин",
+    "feature": "Тематический набор воздушных шариков",
     "category": "decor",
     "price": 590,
     "discountPercent": 0,
@@ -100,12 +202,27 @@
     "isAvailable": true,
     "isHit": true,
     "isNew": false,
-    "image": "/images/balloon.webp",
-    "description": "Набор чёрно-оранжевых шариков для праздничного оформления."
+    "image": "images/balloon.webp",
+    "description": "Набор чёрно-оранжевых шариков для праздничного оформления.",
+    "imageVariants": [
+      {
+        "path": "images/balloon-480.webp",
+        "width": 480
+      },
+      {
+        "path": "images/balloon-960.webp",
+        "width": 960
+      },
+      {
+        "path": "images/balloon.webp",
+        "width": 1600
+      }
+    ]
   },
   {
     "id": 9,
     "title": "Ведьмина метла",
+    "feature": "Декоративная метла для праздничного оформления",
     "category": "decor",
     "price": 1290,
     "discountPercent": 0,
@@ -113,12 +230,27 @@
     "isAvailable": true,
     "isHit": false,
     "isNew": true,
-    "image": "/images/broom.webp",
-    "description": "Декоративная метла для создания атмосферы Хэллоуина."
+    "image": "images/broom.webp",
+    "description": "Декоративная метла для создания атмосферы Хэллоуина.",
+    "imageVariants": [
+      {
+        "path": "images/broom-480.webp",
+        "width": 480
+      },
+      {
+        "path": "images/broom-960.webp",
+        "width": 960
+      },
+      {
+        "path": "images/broom.webp",
+        "width": 1600
+      }
+    ]
   },
   {
     "id": 10,
     "title": "Набор леденцов Spooky Candy",
+    "feature": "Тематические хэллоуинские леденцы",
     "category": "sweets",
     "price": 350,
     "discountPercent": 0,
@@ -126,7 +258,21 @@
     "isAvailable": true,
     "isHit": true,
     "isNew": false,
-    "image": "/images/candy.webp",
-    "description": "Яркие тематические леденцы для хэллоуинской вечеринки."
+    "image": "images/candy.webp",
+    "description": "Яркие тематические леденцы для хэллоуинской вечеринки.",
+    "imageVariants": [
+      {
+        "path": "images/candy-480.webp",
+        "width": 480
+      },
+      {
+        "path": "images/candy-960.webp",
+        "width": 960
+      },
+      {
+        "path": "images/candy.webp",
+        "width": 1600
+      }
+    ]
   }
 ]

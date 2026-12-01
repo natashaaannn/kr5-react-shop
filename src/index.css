@@ -1,23 +1,11 @@
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  min-width: 320px;
-  background: #faf7fc;
-  color: #24152f;
-  font-family: Arial, sans-serif;
-}
-
-a {
-  color: inherit;
-}
-
-button,
-input,
-select {
-  font: inherit;
-}
-
+* { box-sizing: border-box; }
+html { min-width: 320px; }
+body { margin: 0; min-width: 320px; }
+#root { min-height: 100vh; background: linear-gradient(145deg, rgba(21,10,35,.91),rgba(38,18,52,.89)), url('/images/fon.png') center/cover fixed; }
+button, input, textarea, select { font: inherit; }
+a { color: inherit; text-decoration: none; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #c7a3ff; outline-offset: 3px; }
+img { max-width: 100%; display: block; }
+h1,h2,h3,p { margin-top: 0; }
+h1 { font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1.12; letter-spacing: -.035em; }
+h2 { font-size: clamp(1.25rem, 2vw, 1.65rem); }

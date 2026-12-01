@@ -1,77 +1,50 @@
-import {
-  Box,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  TextField
-} from '@mui/material';
+import { Button, Checkbox, FormControl, FormControlLabel, FormGroup, InputLabel, MenuItem, Select, TextField, Typography } from '@mui/material';
+import { categories } from '../utils/productUtils.js';
 
-function CatalogControls({
-  searchQuery,
-  selectedCategory,
-  sortType,
-  onSearchChange,
-  onCategoryChange,
-  onSortChange
-}) {
-  return (
-    <Box
-      component="section"
-      aria-label="Управление каталогом"
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: {
-          xs: '1fr',
-          md: 'repeat(3, 1fr)'
-        },
-        gap: 2,
-        mb: 3
-      }}
-    >
-      <TextField
-        label="Поиск товара"
-        type="search"
-        value={searchQuery}
-        onChange={(event) => onSearchChange(event.target.value)}
-        placeholder="Введите название товара"
-        fullWidth
-      />
-
+export default function CatalogControls({ filters, onChange, onReset, priceError, lockFavorites = false }) {
+  const change = (name, value) => onChange({ ...filters, [name]: value });
+  const statuses = { hit: 'Хиты', new: 'Новинки', discount: 'Со скидкой', available: 'В наличии' };
+  function toggleStatus(status) {
+    change('statuses', filters.statuses.includes(status) ? filters.statuses.filter((value) => value !== status) : [...filters.statuses, status]);
+  }
+  return <section className="filter-panel" aria-label="Фильтры каталога">
+    <div className="filter-main">
+      <TextField label="Поиск по названию" value={filters.query} onChange={(event) => change('query', event.target.value)} fullWidth />
       <FormControl fullWidth>
-        <InputLabel id="category-filter-label">Категория</InputLabel>
-        <Select
-          labelId="category-filter-label"
-          id="category-filter"
-          value={selectedCategory}
-          label="Категория"
-          onChange={(event) => onCategoryChange(event.target.value)}
-        >
+        <InputLabel id="category-label">Категория</InputLabel>
+        <Select labelId="category-label" label="Категория" value={filters.category} onChange={(event) => change('category', event.target.value)}>
           <MenuItem value="all">Все категории</MenuItem>
-          <MenuItem value="costumes">Костюмы и маски</MenuItem>
-          <MenuItem value="decor">Декор</MenuItem>
-          <MenuItem value="makeup">Грим</MenuItem>
-          <MenuItem value="sweets">Сладости</MenuItem>
+          {Object.entries(categories).map(([key, name]) => <MenuItem key={key} value={key}>
+            {name}
+          </MenuItem>)}
         </Select>
       </FormControl>
-
       <FormControl fullWidth>
-        <InputLabel id="sort-select-label">Сортировка</InputLabel>
-        <Select
-          labelId="sort-select-label"
-          id="sort-select"
-          value={sortType}
-          label="Сортировка"
-          onChange={(event) => onSortChange(event.target.value)}
-        >
+        <InputLabel id="sort-label">Сортировка</InputLabel>
+        <Select labelId="sort-label" label="Сортировка" value={filters.sort} onChange={(event) => change('sort', event.target.value)}>
           <MenuItem value="default">По умолчанию</MenuItem>
           <MenuItem value="price-asc">Сначала дешевле</MenuItem>
           <MenuItem value="price-desc">Сначала дороже</MenuItem>
-          <MenuItem value="title-asc">По названию А-Я</MenuItem>
+          <MenuItem value="title-asc">По названию А–Я</MenuItem>
+          <MenuItem value="rating">По рейтингу</MenuItem>
         </Select>
       </FormControl>
-    </Box>
-  );
-}
 
-export default CatalogControls;
+    </div>
+    <details className="filter-details" open>
+      <summary>Дополнительные фильтры</summary>
+      <FormGroup row>
+        {Object.entries(statuses).map(([key, label]) => <FormControlLabel key={key} control={<Checkbox checked={filters.statuses.includes(key)} onChange={() => toggleStatus(key)} />} label={label} />)}
+        <FormControlLabel control={<Checkbox checked={filters.favoritesOnly} disabled={lockFavorites} onChange={(event) => change('favoritesOnly', event.target.checked)} />} label="Только избранное" />
+      </FormGroup>
+      <Typography variant="body2" color="text.secondary">Достаточно совпадения с одним выбранным статусом.</Typography>
+      <div className="price-controls">
+        <TextField label="Цена от, ₽" type="number" value={filters.min} onChange={(event) => change('min', event.target.value)} slotProps={{ htmlInput: { min: 0 } }} error={Boolean(priceError)} />
+        <TextField label="Цена до, ₽" type="number" value={filters.max} onChange={(event) => change('max', event.target.value)} slotProps={{ htmlInput: { min: 0 } }} error={Boolean(priceError)} helperText={priceError} />
+        <Button variant="outlined" onClick={onReset}>Сбросить фильтры</Button>
+      </div>
+
+    </details>
+
+  </section>;
+}

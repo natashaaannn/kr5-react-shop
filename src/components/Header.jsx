@@ -1,72 +1,28 @@
-import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
-import {
-  AppBar,
-  Box,
-  Button,
-  Toolbar,
-  Typography
-} from '@mui/material';
-import { NavLink } from 'react-router-dom';
+import { AppBar, Toolbar, Button, Badge } from '@mui/material';
+import ShoppingCartOutlinedIcon from '@mui/icons-material/ShoppingCartOutlined';
+import { Link, NavLink } from 'react-router-dom';
+import { useShop } from '../context/useShop.js';
 
-function Header() {
-
-
-  return (
-    <AppBar position="static">
-      <Toolbar sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', py: 1 }}>
-        <Box sx={{ flexGrow: 1 }}>
-          <Typography variant="h6" component="h1">
-            SpookyShop 🎃
-          </Typography>
-          <Typography variant="body2" sx={{ opacity: 0.85 }}>
-            Интернет-магазин товаров для Хэллоуина
-          </Typography>
-        </Box>
-
-        <Box component="nav" aria-label="Основная навигация" sx={{ display: 'flex', flexWrap: 'wrap' }}>
-        <Button
-          component={NavLink}
-          to="/"
-          end
-          color="inherit"
-          sx={{ '&.active': { color: 'secondary.main', textDecoration: 'underline' } }}
-        >
-          Главная
+export default function Header() {
+  const { count, favorites } = useShop();
+  return <AppBar position="sticky" color="transparent" className="site-header" elevation={0}>
+    <Toolbar className="header-inner" disableGutters>
+      <Link className="brand" to="/">Spooky<span>Shop</span></Link>
+      <nav className="navigation" aria-label="Основная навигация">
+        <Button component={NavLink} to="/" end>Главная</Button>
+        <Button component={NavLink} to="/catalog">Каталог</Button>
+        <Button component={NavLink} to="/favorites">
+          <Badge badgeContent={favorites.length} color="primary" showZero sx={{ '& .MuiBadge-badge': { right: -8 } }}>Избранное</Badge>
         </Button>
-
-        <Button
-          component={NavLink}
-          to="/catalog"
-          color="inherit"
-          sx={{ '&.active': { color: 'secondary.main', textDecoration: 'underline' } }}
-        >
-          Каталог
+        <Button component={NavLink} to="/cart" startIcon={<ShoppingCartOutlinedIcon />}>
+          <Badge badgeContent={count} color="primary" showZero max={999} sx={{ '& .MuiBadge-badge': { right: -8 } }}>Корзина</Badge>
         </Button>
+        <Button component={NavLink} to="/order">Заказ</Button>
+        <Button component={NavLink} to="/contacts">Контакты</Button>
 
-        <Button
-          component={NavLink}
-          to="/order"
-          color="inherit"
-          sx={{ '&.active': { color: 'secondary.main', textDecoration: 'underline' } }}
-        >
-          Заявка
-        </Button>
+      </nav>
 
-        <Button
-          component={NavLink}
-          to="/cart"
-          color="inherit"
-          sx={{ '&.active': { color: 'secondary.main', textDecoration: 'underline' } }}
-          startIcon={
-            <ShoppingCartIcon />
-          }
-        >
-          Корзина
-        </Button>
-        </Box>
-      </Toolbar>
-    </AppBar>
-  );
+    </Toolbar>
+
+  </AppBar>;
 }
-
-export default Header;

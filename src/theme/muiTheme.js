@@ -2,29 +2,14 @@ import { createTheme } from '@mui/material/styles';
 
 export const muiTheme = createTheme({
   palette: {
-    mode: 'light',
-    background: { default: '#faf7fc', paper: '#ffffff' },
-    text: { primary: '#24152f' },
-    primary: {
-      main: '#24152f'
-    },
-    secondary: {
-      main: '#ffad42'
-    },
-    success: {
-      main: '#15803d'
-    },
-    warning: {
-      main: '#d97706'
-    },
-    error: {
-      main: '#b91c1c'
-    }
+    mode: 'dark',
+    primary: { main: '#ff813e', contrastText: '#160b10' },
+    secondary: { main: '#c7a3ff' },
+    background: { default: '#1c102b', paper: '#211b2c' },
+    text: { primary: '#fff4eb', secondary: '#d8c8e1' },
+    success: { main: '#8de2a8' }, error: { main: '#ff8e9f' }
   },
-  shape: {
-    borderRadius: 10
-  },
-  typography: {
-    fontFamily: 'system-ui, -apple-system, "Segoe UI", Arial, sans-serif'
-  }
+  typography: { fontFamily: 'Arial, Helvetica, sans-serif', button: { textTransform: 'none', fontWeight: 700 } },
+  shape: { borderRadius: 12 },
+  components: { MuiButton: { defaultProps: { disableElevation: true } }, MuiPaper: { styleOverrides: { root: { backgroundImage: 'none' } } } }
 });

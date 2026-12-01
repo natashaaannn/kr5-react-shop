@@ -1,85 +1,56 @@
-import {
-  Box,
-  Button,
-  Card,
-  CardActions,
-  CardContent,
-  CardMedia,
-  Chip,
-  Stack,
-  Typography
-} from '@mui/material';
+import { Button, Card, CardContent, CardActions, Chip, Typography, IconButton } from '@mui/material';
 import { Link } from 'react-router-dom';
+import { useShop } from '../context/useShop.js';
+import { assetUrl, categories, finalPrice, formatPrice } from '../utils/productUtils.js';
 
-function ProductCard({ product, onAddToCart }) {
-  const price = Math.round(product.price * (1 - (product.discountPercent || 0) / 100));
-  const formattedPrice = `${price.toLocaleString('ru-RU')} ₽`;
+export default function ProductCard({ product }) {
+  const { favorites, toggleFavorite, addToCart } = useShop();
+  const favorite = favorites.includes(product.id);
+  const srcSet = product.imageVariants?.map(({ path, width }) => `${assetUrl(path)} ${width}w`).join(', ');
+  const badge = product.discountPercent > 0 ? `−${product.discountPercent}%` : product.isNew ? 'Новинка' : product.isHit ? 'Хит' : '';
+  return <Card component="article" className="product-card" variant="outlined">
+    <div className="card-meta">
+      {badge ? <Chip label={badge} size="small" color="primary" /> : <span />}
+      <IconButton className="favorite-button" color="primary" aria-label={`${favorite ? 'Убрать из избранного' : 'В избранное'}: ${product.title}`} aria-pressed={favorite} onClick={() => toggleFavorite(product)}>
+        {favorite ? '♥' : '♡'}
+      </IconButton>
 
-  return (
-    <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      {product.image && (
-        <CardMedia
-          component="img"
-          height="190" sx={{ objectFit: 'contain', bgcolor: 'background.default' }}
-          image={product.image}
-          alt={product.title}
-        />
-      )}
+    </div>
+    <Link className="card-image-link" to={`/catalog/${product.id}`} aria-label={`Подробнее: ${product.title}`}>
+      <img className="product-image" src={assetUrl(product.image)} srcSet={srcSet} sizes="(max-width: 640px) calc(100vw - 54px), (max-width: 960px) calc(50vw - 50px), 350px" alt={product.title} loading="lazy" width="960" height="540" />
 
-      <CardContent sx={{ flexGrow: 1 }}>
-        <Typography variant="h6" component="h2" gutterBottom>
-          <Link to={`/catalog/${product.id}`}>{product.title}</Link>
+    </Link>
+    <CardContent className="product-body">
+      <Typography className="category-label" color="secondary" variant="caption">
+        {categories[product.category]}
+      </Typography>
+      <Typography component="h3" variant="h6" className="product-title">
+        {product.title}
+      </Typography>
+      <Typography variant="body2" color="text.secondary" className="product-description">
+        {product.description}
+      </Typography>
+      <div className="price-line">
+        <Typography component="span" variant="h6" color="primary" fontWeight={700}>
+          {formatPrice(finalPrice(product))}
         </Typography>
+        {product.discountPercent > 0 && <del>
+          {formatPrice(product.price)}
+        </del>}
+      </div>
+      <div className="card-status">
+        <span>★ {product.rating.toFixed(1)}</span>
+        <span className={product.isAvailable ? 'in-stock' : 'out-stock'}>
+          {product.isAvailable ? 'В наличии' : 'Нет в наличии'}
+        </span>
+      </div>
 
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          {product.description}
-        </Typography>
+    </CardContent>
+    <CardActions className="card-actions">
+      <Button component={Link} to={`/catalog/${product.id}`} variant="outlined">Подробнее</Button>
+      <Button variant="contained" disabled={!product.isAvailable} onClick={() => addToCart(product)}>В корзину</Button>
 
-        <Typography variant="h6" component="p" sx={{ mb: 1 }}>
-          {formattedPrice}
-        </Typography>
+    </CardActions>
 
-        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
-          <Chip label={product.category} size="small" variant="outlined" />
-
-          <Chip
-            label={product.isAvailable ? 'В наличии' : 'Нет в наличии'}
-            color={product.isAvailable ? 'success' : 'default'}
-            size="small"
-          />
-
-          <Chip
-            label={`Рейтинг ${product.rating}`}
-            color="secondary"
-            size="small"
-            variant="outlined"
-          />
-        </Stack>
-      </CardContent>
-
-      <CardActions sx={{ px: 2, pb: 2 }}>
-        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-          <Button
-            component={Link}
-            to={`/catalog/${product.id}`}
-            size="small"
-            variant="outlined"
-          >
-            Подробнее
-          </Button>
-
-          <Button
-            size="small"
-            variant="contained"
-            disabled={!product.isAvailable}
-            onClick={() => onAddToCart(product)}
-          >
-            {product.isAvailable ? 'Добавить' : 'Недоступно'}
-          </Button>
-        </Box>
-      </CardActions>
-    </Card>
-  );
+  </Card>;
 }
-
-export default ProductCard;
